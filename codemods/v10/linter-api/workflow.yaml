@@ -11,6 +11,7 @@ nodes:
         name: 'Fix removed Linter/ESLint constructor options'
         js-ast-grep:
           js_file: scripts/fix-linter-constructor.ts
+          semantic_analysis: file
           include:
             - '**/*.js'
             - '**/*.mjs'
