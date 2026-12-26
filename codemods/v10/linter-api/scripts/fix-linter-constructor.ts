@@ -119,8 +119,13 @@ export default async function transform(root: SgRoot<JS>): Promise<string | null
         },
       },
     })) {
-      const argsNode = callExpr.find({ rule: { kind: 'arguments' } })
-      if (!argsNode) continue
+      const receiver = callExpr.child<'member_expression'>(0)?.field('object')
+      const decl = receiver?.is('identifier') ? receiver.definition({ resolveExternal: false })?.node.parent() : null
+      const instance = decl?.is('variable_declarator') ? decl.field('value') : receiver
+      if (!instance?.matches(linterNewExprSelector)) continue
+
+      const argsNode = callExpr.children().find((child) => child.is('arguments'))
+      if (!argsNode || argsNode.child(1)?.text().startsWith(`/* TODO: ${method}()`)) continue
       const insertPos = argsNode.range().start.index + 1 // after '('
       edits.push({
         startPos: insertPos,
